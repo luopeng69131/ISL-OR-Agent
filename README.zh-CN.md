@@ -2,11 +2,11 @@
 
 # ISL-OR-Agent
 
-**面向低轨卫星网络的可配置流量工程仿真器**
+**为低轨卫星流量工程自动建立数学模型并求解**
 
 [English](README.md) · 简体中文
 
-[快速开始](#快速开始) · [仿真器指南](docs/simulator.md) · [轨道数据](docs/orbital-data.md)
+[自动建模与求解](#自动建模与求解) · [快速开始](#快速开始) · [仿真器指南](docs/simulator.md) · [轨道数据](docs/orbital-data.md)
 
 </div>
 
@@ -15,19 +15,27 @@
 </p>
 <p align="center"><em>星间链路让卫星可以转接到其他网关。新路径还需要满足业务的带宽和时延要求。</em></p>
 
-当地面网关停用时，低轨卫星网络可以经星间链路将流量送往其他网关。视频通话仍然需要足够的带宽和较低的时延，多条业务流也会争用星间链路和下行容量。**ISL-OR-Agent 将流量准入、出口网关选择和路径带宽分配放在同一个模型中。** 你可以用仿真器配置这些条件，回放自己的分配方案，观察不同网关停用时的业务表现。
+当地面网关停用时，低轨卫星网络可以沿星间链路把视频流送到另一座网关。可用路径需要满足时延上限，分流后的总速率也要达到业务要求。多条流还会争用同一批星间链路和下行容量。能接纳哪些保障流，取决于它们从哪里下行，以及每条路径能分到多少带宽。
 
-## 从服务规则到可核验的分配
+**ISL-OR-Agent 将这些工程规则转化为可执行的优化程序。** 具备工具调用能力的大语言模型 Agent 读取规则和开发实例，自动建立数学优化模型，并编写调用求解器的代码。生成的程序可在相同服务规则下求解新实例，每次输出都可以交给仿真器独立回放。
+
+## 自动建模与求解
 
 <p align="center">
-  <img src="assets/framework.svg" width="900" alt="ISL-OR-Agent 将工程规格转换为求解程序，再独立核验程序导出的流量分配">
+  <img src="assets/framework.svg" width="900" alt="ISL-OR-Agent 从工程规格生成数学模型和求解程序，再独立核验流量分配">
 </p>
+<p align="center"><em>Agent 按服务规格生成并测试求解程序。定稿的程序处理新实例，仿真器独立核验每次分配。</em></p>
 
-1. **描述服务规则。** 建模任务包含一个网络快照、业务需求、工程规格和出口规则。
-2. **生成求解程序。** Agent 将规则写成数学约束，实现优化目标，并在交付之前运行可执行的规则检查。
-3. **回放并核验。** 仿真器从路径流量重建分配，独立检查链路容量、时延和服务规则。同一求解程序还可以在规则不变时处理新的网络快照或工作负载。
+1. **从规则建立模型。** Agent 从工程规格中提取准入、网关选择和路径速率三类决策，将服务规则写成变量和约束，并在 `MODEL.md` 中记录对应关系。
+2. **编写并测试求解程序。** Agent 实现 `solve.py`，在开发实例上运行，并设计应通过和应被拒绝的规则用例。程序定稿前，Agent 根据检查结果修订模型和代码。
+3. **求解当前实例。** 程序读取当前拓扑、容量和流量需求并构造优化问题。求解器先最大化已准入保障流的总权重，固定该值后再最大化总交付带宽。程序输出准入结果以及所选路径和分配速率。
+4. **独立核验分配。** 仿真器从输出的路径速率重算链路和网关负载，检验共享容量、端到端传播时延、准入要求和声明的停用场景。核验报告记录实际交付情况，并定位违规约束。
 
-可以从[建模流程](src/isl_or_agent/workflow.py)和[仿真器入口](src/isl_or_agent/simulator.py)阅读代码。
+### 服务规则改变后，模型怎么变
+
+在单出口规则下，一条流可以分到通往同一网关的多条路径。加入停用保障后，正常状态下接纳的保障流，在每个声明的停用场景中都要保持最低速率。模型需要给每个停用场景分别分配路径速率，并让这些分配共享正常状态的准入决定。这样，求解器在接纳业务前就能把所需的备用容量算进去。下方的四星示例可以回放这条规则。
+
+改动服务规则时，Agent 根据新规格生成并测试对应的求解程序。在规则相同的情况下，变更拓扑、容量或流量需求可以直接交给定稿的程序。仓库提供[建模任务包与程序执行接口](src/isl_or_agent/workflow.py)、[两阶段 COPT 示例](examples/copt_single_egress.py)和[独立仿真器](src/isl_or_agent/simulator.py)。
 
 ## 快速开始
 
@@ -73,16 +81,23 @@ isl-or-agent simulate demo-output/instance.json demo-output/allocation.json \
 
 回放报告包含可行性与违规原因、路径和业务流的速率、链路和网关负载，以及准入和吞吐量目标。`R` 模式还分别报告各个网关停用情形的结果。完整 JSON 字段、单位和报告结构见[仿真器指南](docs/simulator.md)。
 
-## 接入自己的求解器
+## 接入建模 Agent 或求解器
 
-任务包包含 `SPECIFICATION.md`、`SERVICE_RULE.md` 和 `instance.json`。可以把它交给建模 Agent，也可以据此实现自己的求解程序。
+导出包含 `SPECIFICATION.md`、`SERVICE_RULE.md` 和 `instance.json` 的任务包，将要实现的服务规则和一个具体的网络流量实例一起交给 Agent。
 
 ```sh
 isl-or-agent packet demo-output/instance.json --mode R \
   --output-dir modeling-task
 ```
 
-求解程序的接口为 `python solve.py INPUT OUTPUT`。`run-solver` 在指定时限内运行本地 Python 程序，再独立核验其分配结果。[COPT 示例](examples/copt_single_egress.py)展示可选单出口规则的两级优化，需要用户提供 COPT 运行环境和许可证。
+让具备工具调用能力的建模 Agent 按 `SPECIFICATION.md` 中的流程工作，将数学建模结果写入 `MODEL.md`，编写符合 `python solve.py INPUT OUTPUT` 接口的程序。程序就绪后，用同一服务规则运行并核验分配。
+
+```sh
+isl-or-agent run-solver modeling-task/instance.json modeling-task/solve.py \
+  --mode R --output-dir agent-output --timeout 60
+```
+
+运行后，输出目录中会写入 `allocation.json` 和 `report.json`。也可以用仓库已有的[COPT 示例](examples/copt_single_egress.py)体验同一接口。该示例实现可选单出口下的两阶段优化，使用用户提供的 COPT 运行环境和许可证。
 
 ```sh
 python -m pip install '.[copt]'

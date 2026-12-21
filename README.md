@@ -2,11 +2,11 @@
 
 # ISL-OR-Agent
 
-**A configurable traffic engineering simulator for low Earth orbit satellite networks**
+**Automatic mathematical modeling and solving for LEO satellite traffic engineering**
 
 English · [简体中文](README.zh-CN.md)
 
-[Quick start](#quick-start) · [Simulator guide](docs/simulator.md) · [Orbital data](docs/orbital-data.md)
+[Method](#automatic-modeling-and-solving) · [Quick start](#quick-start) · [Simulator guide](docs/simulator.md) · [Orbital data](docs/orbital-data.md)
 
 </div>
 
@@ -15,19 +15,27 @@ English · [简体中文](README.zh-CN.md)
 </p>
 <p align="center"><em>Inter-satellite links keep an alternate gateway within reach. A usable route also needs capacity and acceptable delay.</em></p>
 
-When a ground gateway goes offline, a low Earth orbit (LEO) network can relay traffic across satellites to another gateway. A video call still needs enough bandwidth and low enough delay, and concurrent traffic competes for the same inter-satellite and downlink capacity. **ISL-OR-Agent models which flows to admit, where they leave the constellation, and how to split traffic among eligible paths.** Use the simulator to configure these decisions, replay your own allocations, and inspect what happens when a gateway loses service.
+When a ground gateway goes offline, a low Earth orbit (LEO) network can relay a video flow across satellites to an operating gateway. Usable paths must meet the flow's delay limit and together carry its required rate. Concurrent flows compete for the same inter-satellite and downlink capacity. Which flows can be admitted depends on where they leave the constellation and how bandwidth is allocated across their paths.
 
-## How it works
+**ISL-OR-Agent turns engineering rules into runnable optimizers for these joint decisions.** A tool-using large language model (LLM) agent reads the rules and a development instance, derives a mathematical optimization model, and writes a program that calls a solver. The resulting program can solve new instances under the same rules. Each allocation can be independently replayed in the simulator.
+
+## Automatic modeling and solving
 
 <p align="center">
-  <img src="assets/framework.svg" width="900" alt="ISL-OR-Agent workflow from engineering specifications through solver program generation to independent allocation verification">
+  <img src="assets/framework.svg" width="900" alt="ISL-OR-Agent workflow from a service specification to a generated solver program and independent allocation verification">
 </p>
+<p align="center"><em>The agent develops and tests a program for a service specification. The frozen program solves new instances, and the verifier checks each allocation.</em></p>
 
-1. **Specify the service.** A modeling packet pairs a network snapshot and flow demands with an engineering specification and an egress rule.
-2. **Generate a solver program.** An agent translates the rule into mathematical constraints, implements the objectives, and runs executable rule checks before delivering the program.
-3. **Replay and verify.** The simulator reconstructs an allocation from its path rates and independently evaluates capacity, delays, and the service rule. The same solver program can accept a new snapshot or workload under that rule.
+1. **Formulate the rules.** The agent maps the engineering specification to decisions about admission, gateway choice, and path rates. It records how the variables and constraints enforce the rules in `MODEL.md`.
+2. **Implement and test the formulation.** The agent writes `solve.py` and runs it on the development instance and on small cases that should pass or fail a rule. It uses the observed outputs to refine the model and code before freezing the program.
+3. **Solve each instance.** The generated program constructs the optimization problem using the current topology, capacities, and demand. It maximizes the total admitted weight of guaranteed flows, fixes that value, and then maximizes total delivered bandwidth. It exports admitted flows and their paths and rates.
+4. **Verify the allocation.** The simulator reconstructs link and gateway loads from the exported path rates. It checks shared capacities, end-to-end propagation delays, admission requirements, and any declared outage scenarios. A verification report records delivered service and pinpoints rule violations.
 
-Explore the [modeling workflow](src/isl_or_agent/workflow.py) and [simulator entry point](src/isl_or_agent/simulator.py).
+### What a new service rule changes
+
+A single-egress rule allows a flow to split its rate over several paths to the same gateway. If the operator adds outage protection, admitting a guaranteed flow in normal operation also requires maintaining its minimum rate in every declared outage. The model needs a separate set of path rates for each failure, tied to the same normal admission decisions. The solver can therefore account for backup capacity before admitting traffic. The four-satellite demo below exercises this rule.
+
+A revised rule goes through the modeling and testing steps to produce a program for that policy. For changes in traffic or network conditions under the same rule, the frozen program reads the new instance and solves it directly. The repository exposes this workflow through [modeling packets and solver execution](src/isl_or_agent/workflow.py), a [two-stage COPT implementation](examples/copt_single_egress.py), and the [independent simulator](src/isl_or_agent/simulator.py).
 
 ## Quick start
 
@@ -73,16 +81,23 @@ Choose a mode to match the service rule. `F` fixes the egress gateway, `S` selec
 
 The replay report provides feasibility and violations, delivered path and flow rates, link and gateway loads, and admission and throughput objectives. In mode `R` it also reports the outcome of each separate outage scenario. The [simulator guide](docs/simulator.md) describes the JSON fields, units, and report structure.
 
-## Connect your solver
+## Connect a modeling agent or solver
 
-Export a task packet containing `SPECIFICATION.md`, `SERVICE_RULE.md`, and `instance.json`. Use it as input to a modeling agent or your own implementation.
+Export a task packet containing `SPECIFICATION.md`, `SERVICE_RULE.md`, and `instance.json`. The packet pairs a concrete network and workload with the rules the optimizer should enforce.
 
 ```sh
 isl-or-agent packet demo-output/instance.json --mode R \
   --output-dir modeling-task
 ```
 
-The program interface is `python solve.py INPUT OUTPUT`. `run-solver` runs a local Python program under a time budget and independently verifies the allocation it exports. The [COPT example](examples/copt_single_egress.py) illustrates the two-stage objective for selectable single egress. It uses a COPT runtime and license supplied by the user.
+Give the packet to a tool-using modeling agent and ask it to follow the development workflow in `SPECIFICATION.md`. It documents the formulation in `MODEL.md` and writes a Python program with the interface `python solve.py INPUT OUTPUT`. Once the program is ready, run it under the same rule and verify its allocation.
+
+```sh
+isl-or-agent run-solver modeling-task/instance.json modeling-task/solve.py \
+  --mode R --output-dir agent-output --timeout 60
+```
+
+The runner saves `allocation.json` and `report.json` in the output directory. To try the same interface with a bundled implementation, use the [COPT example](examples/copt_single_egress.py) for selectable single egress. It uses a COPT runtime and license supplied by the user.
 
 ```sh
 python -m pip install '.[copt]'
