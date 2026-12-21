@@ -1,0 +1,25 @@
+{
+  "id": "orbital-gateway-switch",
+  "isl_capacity_mbps": 18,
+  "max_isl_degree": 3,
+  "paths_per_exit": 3,
+  "gateways": [
+    {"id": "A", "latitude_deg": 0, "longitude_deg": -100, "capacity_mbps": 12},
+    {"id": "B", "latitude_deg": 0, "longitude_deg": -85, "capacity_mbps": 14}
+  ],
+  "outages": ["A"],
+  "flows": [
+    {
+      "id": "video",
+      "src": "91002",
+      "kind": "guaranteed",
+      "demand_mbps": 8,
+      "minimum_mbps": 5,
+      "deadline_ms": 15,
+      "weight": 3,
+      "primary_exits": ["A"],
+      "recovery_exits": ["B"]
+    },
+    {"id": "bulk", "src": "91003", "kind": "best_effort", "demand_mbps": 10}
+  ]
+}

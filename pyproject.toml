@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isl-or-agent"
+version = "0.1.0"
+description = "Flow-level traffic engineering simulator and solver workflow for LEO satellite networks"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {file = "LICENSE"}
+keywords = ["satellite networks", "traffic engineering", "inter-satellite links", "optimization"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+orbits = ["networkx>=2.8.8,<4", "sgp4>=2.20,<3"]
+copt = ["coptpy>=8.0,<9"]
+
+[project.scripts]
+isl-or-agent = "isl_or_agent.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/luopeng69131/ISL-OR-Agent"
+
+[tool.setuptools.packages.find]
+where = ["src"]

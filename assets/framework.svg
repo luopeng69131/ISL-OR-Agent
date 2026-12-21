@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1320 572" width="1320" height="572" role="img" aria-labelledby="title description">
+  <title id="title">ISL-OR-Agent framework</title>
+  <desc id="description">An agent builds a mathematical model and solver program from a service specification and a development instance. Development solves and rule checks provide feedback before the program is frozen. With the same specification, new instances go directly to the frozen program. Independent verification checks the solver's candidate allocation before delivery.</desc>
+  <defs>
+    <style>
+      text { font-family: 'Liberation Sans', Arial, sans-serif; fill: #192e43; }
+      .section { font-size: 24px; font-weight: 700; }
+      .agent-title { font-size: 25px; font-weight: 700; }
+      .card-title { font-size: 19px; font-weight: 700; }
+      .detail { font-size: 17px; fill: #445b70; }
+      .edge-label { font-size: 17px; font-weight: 700; fill: #365f84; }
+      .card { fill: #ffffff; stroke: #9bafc1; stroke-width: 1.5; }
+      .model-card { fill: #ffffff; stroke: #9ab3cb; stroke-width: 1.5; }
+      .flow { fill: none; stroke: #304e69; stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round; }
+      .feedback { fill: none; stroke: #537da4; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 5; }
+      .transfer { fill: none; stroke: #3b6c96; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+      .icon { fill: none; stroke: #365f84; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .verified { stroke: #357158; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10 2.6 5Z" fill="#304e69"/>
+    </marker>
+    <marker id="blue-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10 2.6 5Z" fill="#3b6c96"/>
+    </marker>
+    <g id="document">
+      <path d="M3 0h15l7 7v22H3zM18 0v7h7M8 13h12M8 18h12M8 23h9"/>
+    </g>
+    <g id="network">
+      <path d="M6 21 15 6l10 15M9 23h13"/>
+      <circle cx="5" cy="23" r="3.5" fill="#fff"/>
+      <circle cx="15" cy="5" r="3.5" fill="#fff"/>
+      <circle cx="26" cy="23" r="3.5" fill="#fff"/>
+    </g>
+    <g id="model">
+      <path d="M2 1v26h28M7 22l8-9 6 3 7-11M24 5h4v4"/>
+      <circle cx="15" cy="13" r="1.8" fill="#fff"/>
+      <circle cx="21" cy="16" r="1.8" fill="#fff"/>
+    </g>
+    <g id="code">
+      <rect x="1" y="3" width="30" height="23" rx="3"/>
+      <path d="m11 10-5 4.5 5 4.5m10-9 5 4.5-5 4.5m-4-10-3 12"/>
+    </g>
+    <g id="checks">
+      <rect x="4" y="1" width="22" height="28" rx="3"/>
+      <path d="m8 8 2 2 4-5m3 4h5m-14 8 5 5m0-5-5 5m9-2.5h5"/>
+    </g>
+    <g id="program">
+      <path d="M3 0h15l7 7v22H3zM18 0v7h7m-14 6-4 4 4 4m6-8 4 4-4 4"/>
+    </g>
+    <g id="solver">
+      <rect x="1" y="3" width="30" height="23" rx="3"/>
+      <path d="M7 10l5 4.5-5 4.5m8 0h8"/>
+    </g>
+    <g id="allocation">
+      <path d="M4 6h20M4 14h20M4 22h20"/>
+      <circle cx="9" cy="6" r="2.5" fill="#fff"/>
+      <circle cx="19" cy="14" r="2.5" fill="#fff"/>
+      <circle cx="13" cy="22" r="2.5" fill="#fff"/>
+    </g>
+    <g id="audit">
+      <circle cx="12" cy="12" r="9.5"/>
+      <path d="m19 19 8 8M8 12l3 3 6-7"/>
+    </g>
+    <g id="approved">
+      <path d="M3 0h15l7 7v22H3zM18 0v7h7m-17 11 4 4 8-9"/>
+    </g>
+  </defs>
+
+  <rect width="1320" height="572" fill="#fff"/>
+  <rect x="12" y="372" width="1296" height="186" rx="15" fill="#f5f8fb"/>
+  <text x="24" y="42" class="section">ISL-OR-Agent Framework</text>
+  <text x="24" y="397" class="section">Solving new instances</text>
+
+  <rect x="267" y="66" width="713" height="259" rx="15" fill="#f2f7fc" stroke="#6484a3" stroke-width="1.8" stroke-dasharray="8 5"/>
+  <text x="286" y="108" class="agent-title">LLM-Assisted Model and Program Generation</text>
+
+  <!-- Development inputs converge before model construction. -->
+  <path class="flow" d="M219 147H243Q249 147 249 153V256Q249 262 243 262H219"/>
+  <path class="flow" d="M249 203H286" marker-end="url(#arrow)"/>
+  <path class="flow" d="M490 203H515" marker-end="url(#arrow)"/>
+  <path class="flow" d="M710 203H735" marker-end="url(#arrow)"/>
+  <path class="flow" d="M959 203H1025" marker-end="url(#arrow)"/>
+  <path class="feedback" d="M847 257V287Q847 298 836 298H399Q388 298 388 287V257" marker-end="url(#blue-arrow)"/>
+  <path class="feedback" d="M612.5 298V257" marker-end="url(#blue-arrow)"/>
+  <text x="501" y="285" class="edge-label" text-anchor="middle">Execution feedback</text>
+
+  <!-- The artifact reaches the solver without reentering the generation loop. -->
+  <path class="transfer" d="M1160 256V353Q1160 365 1148 365H410Q398 365 398 377V422" marker-end="url(#blue-arrow)"/>
+  <text x="779" y="351" class="edge-label" text-anchor="middle">Reuse under the same specification</text>
+
+  <path class="flow" d="M243 482H274" marker-end="url(#arrow)"/>
+  <path class="flow" d="M522 482H553" marker-end="url(#arrow)"/>
+  <path class="flow" d="M761 482H792" marker-end="url(#arrow)"/>
+  <path class="flow" d="M1035 482H1066" marker-end="url(#arrow)"/>
+
+  <rect x="24" y="102" width="195" height="90" rx="10" class="card"/>
+  <use xlink:href="#document" x="40" y="122" class="icon"/>
+  <text x="78" y="127" class="card-title">Engineering</text>
+  <text x="78" y="151" class="card-title">specification</text>
+  <text x="40" y="177" class="detail">Service rules</text>
+
+  <rect x="24" y="217" width="195" height="90" rx="10" class="card"/>
+  <use xlink:href="#network" x="40" y="236" class="icon"/>
+  <text x="78" y="242" class="card-title">Development</text>
+  <text x="78" y="266" class="card-title">instance</text>
+  <text x="40" y="292" class="detail">Topology and demand</text>
+
+  <rect x="286" y="149" width="204" height="108" rx="10" class="model-card"/>
+  <use xlink:href="#model" x="372" y="164" class="icon"/>
+  <text x="388" y="216" class="card-title" text-anchor="middle">Mathematical model</text>
+  <text x="388" y="240" class="detail" text-anchor="middle">Variables and constraints</text>
+
+  <rect x="515" y="149" width="195" height="108" rx="10" class="model-card"/>
+  <use xlink:href="#code" x="596" y="164" class="icon"/>
+  <text x="612.5" y="216" class="card-title" text-anchor="middle">Solver code</text>
+  <text x="612.5" y="240" class="detail" text-anchor="middle">Executable program</text>
+
+  <rect x="735" y="149" width="224" height="108" rx="10" class="model-card"/>
+  <use xlink:href="#checks" x="832" y="164" class="icon"/>
+  <text x="847" y="216" class="card-title" text-anchor="middle">Development checks</text>
+  <text x="847" y="240" class="detail" text-anchor="middle">Run solver and test rules</text>
+
+  <rect x="1025" y="150" width="271" height="106" rx="11" fill="#eaf3fb" stroke="#7098bb" stroke-width="1.6"/>
+  <use xlink:href="#program" x="1146" y="163" class="icon"/>
+  <text x="1160.5" y="216" class="card-title" text-anchor="middle">Frozen solver program</text>
+  <text x="1160.5" y="240" class="detail" text-anchor="middle">For this specification</text>
+
+  <rect x="24" y="422" width="219" height="120" rx="10" class="card"/>
+  <use xlink:href="#network" x="118" y="435" class="icon"/>
+  <text x="133.5" y="493" class="card-title" text-anchor="middle">New instance</text>
+  <text x="133.5" y="517" class="detail" text-anchor="middle">Network and traffic data</text>
+
+  <rect x="274" y="422" width="248" height="120" rx="10" fill="#eaf3fb" stroke="#7098bb" stroke-width="1.6"/>
+  <use xlink:href="#solver" x="382" y="435" class="icon"/>
+  <text x="398" y="493" class="card-title" text-anchor="middle">Run frozen program</text>
+  <text x="398" y="517" class="detail" text-anchor="middle">Build model and call solver</text>
+
+  <rect x="553" y="422" width="208" height="120" rx="10" class="card"/>
+  <use xlink:href="#allocation" x="643" y="435" class="icon"/>
+  <text x="657" y="493" class="card-title" text-anchor="middle">Candidate allocation</text>
+  <text x="657" y="517" class="detail" text-anchor="middle">Admission, paths, rates</text>
+
+  <rect x="792" y="422" width="243" height="120" rx="10" class="card"/>
+  <use xlink:href="#audit" x="899.5" y="435" class="icon"/>
+  <text x="913.5" y="493" class="card-title" text-anchor="middle">Independent verification</text>
+  <text x="913.5" y="517" class="detail" text-anchor="middle">Capacity, delay and rules</text>
+
+  <rect x="1066" y="422" width="230" height="120" rx="10" fill="#edf7f0" stroke="#7aa88e" stroke-width="1.6"/>
+  <use xlink:href="#approved" x="1167" y="435" class="icon verified"/>
+  <text x="1181" y="493" class="card-title" text-anchor="middle">Verified traffic plan</text>
+  <text x="1181" y="517" class="detail" text-anchor="middle">Egress, paths and rates</text>
+</svg>
